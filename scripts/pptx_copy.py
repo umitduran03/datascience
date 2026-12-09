@@ -5,6 +5,7 @@ FOOTER_TEXT = (
 )
 SLIDE_LABEL = "Slide"
 OUT_FILENAME = "presentation.pptx"
+PART_LABELS = ["1 Data", "2 Prep", "3 Models", "4 Results"]
 
 COPY = {
     "s01_badge": "DATA SCIENCE TERM PROJECT  |  UCI ML REPOSITORY ID 296",
@@ -25,16 +26,16 @@ COPY = {
     ],
     "s01_roles": [
         (
-            "Ümit (Oral Presenter)",
-            "Data Quality, Preprocessing & Synthetic Data (Phase 1–3)",
+            "Ümit — Oral Presenter",
+            "Data Audit, MICE & Synthetic Data (Phases 1–3)",
         ),
         (
-            "Ertuğrul (Code Defense 1)",
-            "Perceptron & LightGBM / Optuna Pipelines (Phase 4)",
+            "Ertuğrul — Code Defense 1",
+            "Preprocessing, MVI, Perceptron & LightGBM (Optuna)",
         ),
         (
-            "Yunus Emre (Code Defense 2)",
-            "TabNet Architecture & Diagnostic Plots (Phase 5)",
+            "Yunus Emre — Code Defense 2",
+            "TabNet Architecture, Attention Masks & 6 Plots",
         ),
     ],
     "s01_notes": (
@@ -44,46 +45,46 @@ COPY = {
         "handle the live code defense."
     ),
     "s02_kicker": "Part 1 · Understanding the Data",
-    "s02_title": "Dataset Selection, Clinical Source & Feature Funnel",
-    "s02_card": "Problem, Source & Feature Reduction Funnel",
-    "s02_bullets": [
+    "s02_title": "101,766 Encounters Audited Down to 42 Clean Features",
+    "s02_funnel_title": "Feature Reduction Funnel",
+    "s02_funnel_steps": [
+        ("50 Raw", "All UCI Columns"),
+        ("47 Features", "-2 IDs, -1 Target"),
+        ("42 Clean", "-weight, -4 Zero-Var"),
+    ],
+    "s02_cards": [
         (
-            "Clinical Problem",
-            "Early 30-day readmission (<30) directly impacts patient "
-            "mortality and hospital capacity costs.",
+            "Clinical Problem & UCI Source",
+            "30-day readmission (<30) drives mortality and hospital costs. "
+            "UCI ID 296 (Strack et al., 2014): 101,766 encounters across "
+            "130 US hospitals (71,518 unique patients).",
         ),
         (
-            "Data Source",
-            "UCI ML Repository (ID 296) — Strack et al. (2014): 101,766 "
-            "encounters across 130 US hospitals (71,518 unique patients).",
+            "Domain Rule ('None' != Missing)",
+            "In A1C & glucose labs, 'None' means 'test not ordered'—kept "
+            "as a valid category. Only '?' and invalid codes became NaN.",
         ),
         (
-            "Why This Dataset?",
-            "Large scale (101,766 x 50), 80.95% categorical, real "
-            "missingness (6.00% NaN), and strong 1:7.96 imbalance.",
-        ),
-        (
-            "Domain Expertise ('None' vs '?')",
-            "In glucose & A1C labs, 'None' means 'test not ordered'—not "
-            "missing data. Only '?' and invalid codes became NaN.",
-        ),
-        (
-            "Column Funnel & Rubric Fit",
-            "50 raw -> 47 features (-2 IDs, -1 target) -> 42 clean "
-            "(-weight, -4 zero-variance) | >=20 feat, >=5% NaN, >=1:3.",
+            "Rubric Fit & Data Scale",
+            "80.95% categorical, 6.00% total NaN (2.72% natural + systematic "
+            "MCAR), 1:7.96 imbalance—surpassing >=20 feat, >=5% NaN, >=1:3.",
         ),
     ],
     "s02_tbl_title": (
-        "Descriptive Statistics of 8 Numeric Features (n = 101,766):"
+        "8 Numeric Features — Descriptive Profile (n = 101,766)"
     ),
     "s02_tbl_headers": [
         "Feature",
         "Min",
-        "Median",
+        "Med",
         "Mean",
         "Raw Max",
-        "Post-Clip Max",
+        "P99 Cap",
     ],
+    "s02_tbl_note": (
+        "P99 Cap column previewed here; full P01–P99 outlier clipping "
+        "shown on Slide 5."
+    ),
     "s02_notes": (
         "Our dataset contains 101,766 real clinical encounters across "
         "71,518 unique patients from 130 US hospitals. From 50 raw "
@@ -92,19 +93,22 @@ COPY = {
         "4 zero-variance constant drug columns leaves 42 clean features."
     ),
     "s03_kicker": "Part 1 · Understanding the Data",
-    "s03_title": "Initial Data Profile: Class Imbalance & Feature Audit",
-    "s03_l_title": "Why We Rejected 'Accuracy'",
-    "s03_l_body": (
-        "88.84% of encounters are not readmitted within 30 days. A "
-        "majority-class model hits 88.84% Accuracy while missing all "
-        "11,357 high-risk patients! Instead, we evaluate Macro F1, "
-        "Weighted F1, ROC-AUC, and PR-AUC."
+    "s03_title": (
+        "1:7.96 Imbalance Breaks Accuracy; Only 'weight' Exceeds 50%"
     ),
-    "s03_r_title": "Missingness & Zero-Variance Audit (50 -> 47 -> 42)",
+    "s03_l_kpi": "88.84%",
+    "s03_l_sub": "ACCURACY TRAP",
+    "s03_l_title": "Why We Rejected Accuracy",
+    "s03_l_body": (
+        "A dummy majority model scores 88.84% while missing all 11,357 "
+        "returning patients. We optimize Macro F1, ROC-AUC, PR-AUC & Recall."
+    ),
+    "s03_r_kpi": "96.86%",
+    "s03_r_sub": "WEIGHT DROPPED",
+    "s03_r_title": "Zero-Variance & Missingness Audit",
     "s03_r_body": (
-        "After removing 2 IDs + target (50 -> 47), we dropped weight "
-        "(96.86% missing) plus 4 zero-variance constant drug columns "
-        "using X_train only, leaving 42 clean features."
+        "Only weight exceeded the 50% drop rule; 4 constant drug columns "
+        "were removed on X_train only, leaving 42 clean features."
     ),
     "s03_notes": (
         "On the left, classes are imbalanced at 1:7.96, which makes "
@@ -115,19 +119,21 @@ COPY = {
     ),
     "s04_kicker": "Part 1 · Understanding the Data",
     "s04_title": (
-        "Visual EDA: Scatterplot Correlation & Clinical Risk Escalation"
+        "Classes Overlap Linearly, While Prior Visits Multiply Risk 4.3x"
     ),
-    "s04_l_title": "1. Scatterplot Finding (Left Chart)",
+    "s04_l_kpi": "r = 0.47",
+    "s04_l_sub": "HEAVY OVERLAP",
+    "s04_l_title": "Linear Boundary Is Insufficient",
     "s04_l_body": (
-        "Longer hospital stays correlate with more meds (r = 0.47). "
-        "However, positive and negative classes heavily overlap—proving "
-        "that a single linear hyperplane cannot separate them cleanly."
+        "Longer stays correlate with more medications, yet classes heavily "
+        "overlap—motivating non-linear tree and deep attention models."
     ),
-    "s04_r_title": "2. Clinical Risk Escalation (Right Chart)",
+    "s04_r_kpi": "4.3x",
+    "s04_r_sub": "RISK JUMP",
+    "s04_r_title": "Prior Inpatient History Leads",
     "s04_r_body": (
-        "Readmission risk jumps from 8.4% (0 prior inpatient visits) to "
-        "36.4% (5+ visits)—a 4.3x increase! Prior inpatient utilization "
-        "is our strongest clinical predictor."
+        "30-day readmission rises monotonically from 8.4% (0 prior visits) "
+        "to 36.4% (5+ visits)—our strongest clinical predictor."
     ),
     "s04_notes": (
         "The scatterplot shows hospital stay length correlates with "
@@ -138,7 +144,7 @@ COPY = {
     ),
     "s05_kicker": "Part 2 · Step-by-Step Preprocessing Pipeline",
     "s05_title": (
-        "End-to-End Transformation (Before -> Action -> After) & Boxplot"
+        "Zero-Leakage Pipeline: 50 Raw Columns to 154 Scaled Inputs"
     ),
     "s05_tbl_headers": ["Stage", "Before", "Action Taken", "After"],
     "s05_tbl_rows": [
@@ -161,25 +167,26 @@ COPY = {
             "Lab max=85, Emerg max=3",
         ],
         [
-            "4. Imputation",
-            "6.00% total missing (NaN)",
-            "MICE (Ridge) regression fit",
-            "0% missing values",
-        ],
-        [
-            "5. Encoding",
+            "4. Encoding",
             "42 mixed features",
-            "5-Fold TargetEnc + OHE + StdScaler",
+            "Cat 'Missing' + TargetEnc + OHE + Scale",
             "154 scaled features",
         ],
+        [
+            "5. Imputation",
+            "6.00% NaN (scaled space)",
+            "MICE (Ridge) across 154 features",
+            "0% NaN (model-ready)",
+        ],
     ],
-    "s05_leak_title": "Zero Data Leakage & Duplicate / Patient Audit",
+    "s05_chart_lbl": "P01–P99 Tail Clipping (Preserving High-Risk Patients)",
+    "s05_leak_title": "Zero Data Leakage & Duplicate Audit",
     "s05_leak_body": (
-        "• Duplicate Check: Confirmed 0 full duplicate rows and 0 "
-        "duplicate encounter_id across 101,766 encounters (71,518 unique "
-        "patients).\n"
-        "• Zero-Leakage Fit: P01–P99 bounds, MICE, 5-Fold TargetEncoder, "
-        "OneHotEncoder, StandardScaler & SMOTE fitted strictly on X_train."
+        "• Confirmed 0 full duplicate rows & 0 duplicate encounter_id "
+        "across 101,766 encounters (71,518 unique patients).\n"
+        "• Stratified 80/20 split first (20,354 test locked); P01–P99 "
+        "bounds, 5-Fold TargetEncoder, OHE, StandardScaler & MICE fitted "
+        "strictly on 81,412 X_train rows."
     ),
     "s05_notes": (
         "On the left is our exact audit trail: we verified 0 full "
@@ -193,20 +200,25 @@ COPY = {
         "StandardScaler + MICE."
     ),
     "s06_kicker": "Part 2 · Step-by-Step Preprocessing Pipeline",
-    "s06_title": (
-        "Missing Value Imputation (missingno Pattern & MVI Benchmark)"
+    "s06_title": "Structured Missingness Favors MICE — Cutting RMSE by 15.7%",
+    "s06_l_chart": (
+        "A. Missingness Structure (missingno Heatmap & Dendrogram)"
     ),
-    "s06_tbl_headers": ["MVI Method", "RMSE", "MAE", "Decision"],
-    "s06_selected": "Selected",
-    "s06_baseline": "Baseline",
-    "s06_l_box": (
-        "Missingness Pattern (Left): Diagnosis codes (diag_1/2/3) and "
-        "admission/discharge codes cluster together, confirming "
-        "structured clinical reporting patterns rather than random noise."
+    "s06_r_chart": "B. MVI Benchmark (28,230 Masked Ground-Truth Cells)",
+    "s06_l_kpi": "6.00%",
+    "s06_l_sub": "TOTAL NaN -> 0%",
+    "s06_l_title": "Structured Clinical Reporting Clusters",
+    "s06_l_body": (
+        "Diagnosis codes (diag_1/2/3) and admission/discharge fields "
+        "cluster together—confirming non-random clinical structure.\n"
+        "Natural missingness (2.72%) + systematic MCAR gave 28,230 masked "
+        "cells for fair MVI evaluation."
     ),
-    "s06_r_box": (
-        "MICE models inter-feature relationships via Ridge regression, "
-        "cutting RMSE by 15.7% vs median imputation (1.0328 -> 0.8711)."
+    "s06_r_kpi": "-15.7%",
+    "s06_r_title": "RMSE REDUCTION — MICE (RIDGE) SELECTED",
+    "s06_r_body": (
+        "Models inter-feature clinical correlations via Ridge regression "
+        "(MAE 0.6203), eliminating all missing cells."
     ),
     "s06_notes": (
         "The missingno heatmap and dendrogram show structured clinical "
@@ -215,20 +227,29 @@ COPY = {
         "(1.0328) and outperformed KNNImputer (0.9899)."
     ),
     "s07_kicker": "Part 2 · Step-by-Step Preprocessing Pipeline",
-    "s07_title": "Handling Imbalance via Synthetic Data (SMOTE vs. CTGAN)",
-    "s07_l_title": "SMOTE vs. CTGAN (Training Set Only)",
+    "s07_title": (
+        "Synthetic Data Retains 98.5% Clinical Signal (Phase 3 Benchmark)"
+    ),
+    "s07_l_chart": "A. Marginal Distributions (Real vs. SMOTE vs. CTGAN)",
+    "s07_r_chart": (
+        "B. Correlation Error Matrix (SMOTE 0.018 vs. CTGAN 0.159)"
+    ),
+    "s07_l_title": "SMOTE vs. CTGAN (Evaluated on X_train Only)",
     "s07_l_body": (
         "• SMOTE (2s): Preserves marginal distributions (1-KS = 0.89) "
-        "and feature correlations (0.018 MAE) tightly and fast.\n"
-        "• CTGAN (291s): Learns deep generative distribution without "
-        "copying real rows—offering stronger patient privacy."
+        "and correlations (0.018 MAE) tightly and fast.\n"
+        "• CTGAN (291s): Deep generative network without copying real "
+        "rows—stronger patient privacy."
     ),
-    "s07_r_title": "Fidelity & Utility Proof: TSTR Evaluation",
+    "s07_r_kpi": "98.5%",
+    "s07_r_title": "TSTR Clinical Utility Proof",
     "s07_r_body": (
-        "• Training strictly on 100% synthetic data achieved 0.6639 "
-        "ROC-AUC on untouched real test patients.\n"
-        "• That retains 98.5% of the real-data baseline (TRTR = 0.6739), "
-        "proving genuine clinical signal preservation."
+        "100% synthetic training hit 0.6639 ROC-AUC on untouched real "
+        "test patients vs. 0.6739 TRTR baseline."
+    ),
+    "s07_bridge": (
+        "Final Models (Phases 4–5): Real X_train + class weights "
+        "(no 154-D SMOTE noise)"
     ),
     "s07_notes": (
         "We benchmarked k-NN-based SMOTE against deep CTGAN on X_train "
@@ -236,41 +257,42 @@ COPY = {
         "fidelity (0.018 MAE in 2s), while CTGAN offers privacy by never "
         "interpolating real rows. Under Train-on-Synthetic Test-on-Real "
         "(TSTR), synthetic training achieved 0.6639 ROC-AUC—98.5% of "
-        "the 0.6739 TRTR baseline."
+        "the 0.6739 TRTR baseline. Final Phase 4-5 models trained on real "
+        "X_train with cost-sensitive class weights."
     ),
     "s08_kicker": "Part 3 · Algorithms & Preprocessing Impact",
-    "s08_title": (
-        "How Our 3 Models Work: Intuition, Strengths & Trade-offs"
-    ),
-    "s08_logic_lbl": "Core Mechanism",
-    "s08_pros_lbl": "Strengths:",
-    "s08_cons_lbl": "Limitations:",
+    "s08_title": "Three Distinct Paradigms Trained on 154 Scaled Features",
+    "s08_pros_lbl": "Strengths",
+    "s08_cons_lbl": "Limitations",
     "s08_specs": [
         (
-            "1. Perceptron (Linear Baseline)",
-            "Separates patients with a single linear hyperplane. Serves "
-            "as an interpretable baseline to quantify the value of "
-            "non-linear modeling and feature scaling.",
+            "LINEAR BASELINE",
+            "1. Perceptron (Linear)",
+            "Separates patients with a single linear hyperplane—quantifying "
+            "the exact baseline gain from scaling and non-linear modeling.",
+            "Imbalance Setup: Real X_train · class_weight='balanced'",
             "• Trains in under 1 second.\n"
-            "• With balanced class weights, catches 56.2% of returns.",
+            "• Balanced class weights catch 56.2% of returning patients.",
             "• Cannot capture non-linear feature interactions.\n"
             "• High false-alarm rate (39.7% FPR).",
         ),
         (
+            "RANKING LEADER",
             "2. LightGBM (Optuna GBDT)",
-            "Builds sequential gradient-boosted decision trees where "
-            "each tree corrects prior residual errors; tuned via Optuna "
-            "with 5-fold stratified CV.",
+            "Builds sequential gradient-boosted trees where each tree "
+            "corrects prior residuals; tuned via 5-fold Optuna CV.",
+            "Imbalance Setup: Real X_train · scale_pos_weight=4.982 (Optuna)",
             "• Highest ROC-AUC (0.6725) and Macro F1 (0.5834).\n"
             "• Cleanly filters healthy discharges (89.1% specificity).",
-            "• Conservative positive predictions (28.8% recall).\n"
+            "• Conservative positive calls (28.8% recall).\n"
             "• No sequential per-instance attention masks.",
         ),
         (
-            "3. TabNet (Deep Tabular Attention)",
+            "SAFETY GATE",
+            "3. TabNet (Deep Attention)",
             "Deep tabular architecture using 3 sequential attention steps "
-            "and sparsemax/entmax masks to select key clinical features "
-            "per patient.",
+            "and entmax masks to select key clinical features per patient.",
+            "Imbalance Setup: Real X_train · weights=1 (Nd16/Na16, 3 Steps)",
             "• Highest sensitivity: catches 61.2% of readmissions.\n"
             "• Built-in interpretable feature attention masks.",
             "• Slower training than tree ensembles.\n"
@@ -278,27 +300,35 @@ COPY = {
         ),
     ],
     "s08_notes": (
-        "Here is the intuition behind our three paradigms: Perceptron "
-        "draws a fast linear boundary; LightGBM uses Optuna-tuned "
+        "Here is the intuition behind our three paradigms, all trained on "
+        "real X_train with cost-sensitive weights: Perceptron draws a "
+        "fast linear boundary; LightGBM uses Optuna-tuned "
         "gradient-boosted trees for top overall ranking and F1; TabNet "
         "applies sequential attention over 3 decision steps to maximize "
         "recall while staying interpretable."
     ),
     "s09_kicker": "Part 3 · Algorithms & Preprocessing Impact",
-    "s09_title": "Ablation Proof: Raw Data vs. Full Preprocessing Pipeline",
-    "s09_l_title": "Impact on Perceptron (Left Chart)",
-    "s09_l_body": (
-        "• Raw Data: Random-coin accuracy (0.503 ROC-AUC) and only 0.6% "
-        "patient recall—clinically unusable.\n"
-        "• Processed Data: ROC-AUC rises to 0.620 and recall surges to "
-        "56.2%—a 91x improvement!"
+    "s09_title": (
+        "Preprocessing Lifts Recall 91x on Perceptron & 19x on LightGBM"
     ),
-    "s09_r_title": "Impact on LightGBM (Right Chart)",
+    "s09_chart_lbl": "Raw Data vs. Full Preprocessing & Tuning Impact",
+    "s09_chart_note": (
+        "*TabNet excluded from raw baseline: requires encoded & imputed "
+        "inputs"
+    ),
+    "s09_l_kpi": "91x",
+    "s09_l_sub": "RECALL GAIN",
+    "s09_l_title": "Perceptron: 0.6% -> 56.2% Recall",
+    "s09_l_body": (
+        "Raw data acted like a coin flip (0.503 AUC, 0.6% recall). Full "
+        "preprocessing lifted ROC-AUC to 0.620 and boosted recall 91-fold."
+    ),
+    "s09_r_kpi": "19x",
+    "s09_r_sub": "RECALL GAIN",
+    "s09_r_title": "LightGBM: +9.8 Macro F1 & 28.8% Recall",
     "s09_r_body": (
-        "• Raw Data: Misleading 0.689 AUC while predicting majority class "
-        "almost everywhere—catching just 1.5% of readmitted patients.\n"
-        "• Processed + Optuna: Macro F1 jumps +9.8 pts (0.583); recall "
-        "rises 19x to 28.8%!"
+        "Raw 0.689 AUC caught only 1.5% of returns. Pipeline + Optuna "
+        "traded -0.017 AUC (-0.023 PR-AUC) for 0.583 Macro F1 & 19x recall."
     ),
     "s09_notes": (
         "This experiment proves why our Phase 1–2 pipeline is essential. "
@@ -310,7 +340,10 @@ COPY = {
     ),
     "s10_kicker": "Part 4 · Model Evaluation & Comparison",
     "s10_title": (
-        "Final Test Results (20,354 Patients) & ROC-AUC / PR-AUC Curves"
+        "LightGBM Leads Ranking (0.6725 AUC); TabNet Leads Recall (61.2%)"
+    ),
+    "s10_chart_lbl": (
+        "ROC-AUC & Precision-Recall Curves (20,354 Untouched Test Patients)"
     ),
     "s10_tbl_headers": [
         "Model",
@@ -334,22 +367,30 @@ COPY = {
         "clinical recall at 61.2%."
     ),
     "s11_kicker": "Part 4 · Model Evaluation & Comparison",
-    "s11_title": "Error Profiles: Normalized Confusion Matrices",
+    "s11_title": (
+        "Error Profiles: LightGBM Minimizes Alarms, TabNet Catches 61.2%"
+    ),
+    "s11_chart_lbl": (
+        "Row-Normalized Confusion Matrices (20,354 Real Test Patients)"
+    ),
     "s11_cards": [
         (
-            "Perceptron (56.2% Recall)",
-            "Captures over half of at-risk patients, but linear boundary "
-            "causes a high 39.7% false-positive rate.",
+            "56.2%",
+            "PERCEPTRON RECALL",
+            "Catches over half of returns, but linear boundary creates "
+            "39.7% false alarms.",
         ),
         (
-            "LightGBM (89.1% Specificity)",
-            "Keeps false alarms very low (10.9%), but misses 71.2% of "
-            "actual 30-day readmissions.",
+            "89.1%",
+            "LIGHTGBM SPECIFICITY",
+            "Keeps false alarms lowest (10.9%), but misses 71.2% of "
+            "returning patients alone.",
         ),
         (
-            "TabNet (61.2% Recall Leader)",
-            "Flags 61 out of every 100 returning patients—making it the "
-            "safest clinical screening gate.",
+            "61.2%",
+            "TABNET RECALL LEADER",
+            "Flags 61 of every 100 returning patients—our safest "
+            "clinical screening gate.",
         ),
     ],
     "s11_notes": (
@@ -359,19 +400,25 @@ COPY = {
     ),
     "s12_kicker": "Part 4 · Model Evaluation & Comparison",
     "s12_title": (
-        "Clinical Explainability: What Drives Decisions? (TabNet vs LGBM)"
+        "TabNet & LightGBM Independently Converge on the Same Drivers"
     ),
-    "s12_l_title": "Cross-Model Clinical Consensus",
+    "s12_chart_lbl": (
+        "TabNet Step Attention Masks (Left) vs. LightGBM Split Gain (Right)"
+    ),
+    "s12_l_title": "4 Shared Top Clinical Drivers",
+    "s12_l_pills": [
+        "number_inpatient",
+        "discharge_disposition",
+        "diag_1/2/3",
+        "num_lab_procedures",
+    ],
     "s12_l_body": (
-        "Both TabNet attention masks and LightGBM feature importance "
-        "rank the same clinical drivers highest: number_inpatient, "
-        "discharge disposition, diagnosis codes, and lab procedure count."
+        "Ranked highest by both deep attention masks and GBDT tree splits."
     ),
-    "s12_r_title": "Why This Matters",
+    "s12_r_title": "Confirms Slide 4 EDA — Not a Black Box",
     "s12_r_body": (
-        "Two completely independent architectures (deep neural attention "
-        "and gradient-boosted trees) confirm the exact Slide 4 EDA "
-        "finding that prior inpatient history drives readmission risk."
+        "Agreement across two completely independent model families proves "
+        "genuine clinical signal rather than dataset artifacts."
     ),
     "s12_notes": (
         "Our models are not black boxes. Both TabNet attention masks "
@@ -380,17 +427,23 @@ COPY = {
         "lab count—aligning directly with our Slide 4 EDA."
     ),
     "s13_kicker": "Part 4 · Deep Learning Training Diagnostics",
-    "s13_title": "TabNet Training Dynamics: Loss Curves & Early Stopping",
+    "s13_title": (
+        "Early Stopping at Epoch 10 Blocks Overfitting (Val AUC = 0.6743)"
+    ),
+    "s13_chart_lbl": "TabNet Training vs. Validation Convergence",
+    "s13_l_kpi": "0.6368",
+    "s13_l_sub": "MIN VAL LOSS · E10",
     "s13_l_title": "Preventing Overfitting",
     "s13_l_body": (
-        "While training loss keeps dropping on the left, validation loss "
-        "bottoms out at Epoch 10 (0.6368) before rising—triggering "
-        "early stopping automatically."
+        "Training loss keeps dropping while validation loss hits its "
+        "minimum at Epoch 10 and turns upward—triggering early stopping."
     ),
-    "s13_r_title": "Optimal Checkpoint Selection",
+    "s13_r_kpi": "0.6743",
+    "s13_r_sub": "PEAK VAL AUC · E10",
+    "s13_r_title": "Optimal Checkpoint Restored",
     "s13_r_body": (
-        "On the right, validation ROC-AUC peaks at 0.6743 at Epoch 10. "
-        "Those exact best-epoch weights were restored for final testing."
+        "Validation ROC-AUC peaks at the exact same Epoch 10; those "
+        "optimal weights were automatically restored for final testing."
     ),
     "s13_notes": (
         "We monitored TabNet training vs validation loss to prevent "
@@ -399,32 +452,35 @@ COPY = {
         "our final checkpoint."
     ),
     "s14_kicker": "PART 4 · CONCLUSION & CLINICAL DEPLOYMENT",
-    "s14_title": "Hospital Recommendation: Two-Stage Hybrid Screening System",
-    "s14_step1_title": "Stage 1: TabNet Safety Screening (61.2% Recall)",
-    "s14_step1_body": (
-        "Applied to every patient before discharge to flag 61.2% of "
+    "s14_title": (
+        "Two-Stage Hybrid Workflow: Screen with TabNet, Triage with LightGBM"
+    ),
+    "s14_s1_pill": "STAGE 1 · SAFETY GATE",
+    "s14_s1_hero": "61.2% Recall",
+    "s14_s1_body": (
+        "Applied to every diabetic patient before discharge to catch "
         "likely 30-day readmissions—prompting physicians to review "
         "medication changes and A1C follow-up."
     ),
-    "s14_step2_title": "Stage 2: LightGBM Resource Triage (0.6725 AUC)",
-    "s14_step2_body": (
-        "Ranks flagged patients with 89.1% specificity and top PR-AUC, "
-        "directing limited home-care nurses and follow-up calls to the "
+    "s14_s2_pill": "STAGE 2 · RESOURCE TRIAGE",
+    "s14_s2_hero": "89.1% Spec. · 0.6725 AUC",
+    "s14_s2_body": (
+        "Ranks flagged patients with our highest PR-AUC (0.2246), "
+        "focusing limited home-care nurses and follow-up calls on the "
         "highest-priority risk tier."
     ),
     "s14_team": [
         (
             "Ümit — Oral Presenter",
-            "Data audit, MICE, SMOTE/CTGAN & presentation (Phase 1–3).",
+            "Data Audit, MICE & Synthetic Data (Phases 1–3)",
         ),
         (
             "Ertuğrul — Code Defense 1",
-            "Perceptron, LightGBM / XGBoost & Optuna pipelines (Phase 4).",
+            "Preprocessing, MVI, Perceptron & LightGBM (Optuna)",
         ),
         (
             "Yunus Emre — Code Defense 2",
-            "TabNet architecture, attention masks & 6 mandatory plots "
-            "(Phase 5).",
+            "TabNet Architecture, Attention Masks & 6 Plots",
         ),
     ],
     "s14_closing": (
